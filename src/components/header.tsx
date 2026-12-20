@@ -10,6 +10,7 @@ import { useSiteContent } from "@/lib/use-content";
 const navigation = [
   { name: "Work", href: "/#projects" },
   { name: "Experience", href: "/about#experience" },
+  { name: "Talks", href: "/#talks" },
   { name: "About", href: "/about#about" },
   { name: "Trail", href: "/trail" },
 ];
@@ -17,6 +18,13 @@ const navigation = [
 export function Header() {
   const { content } = useSiteContent();
   const pathname = usePathname();
+  const [hash, setHash] = useState("");
+  useEffect(() => {
+    const sync = () => setHash(window.location.hash);
+    sync();
+    window.addEventListener("hashchange", sync);
+    return () => window.removeEventListener("hashchange", sync);
+  }, [pathname]);
   const [mobileOpen, setMobileOpen] = useState(false);
   useEffect(() => {
     if (!mobileOpen) return;
@@ -27,7 +35,8 @@ export function Header() {
     return () => window.removeEventListener("keydown", onKey);
   }, [mobileOpen]);
   const active = (href: string) => href === "/trail" ? pathname === "/trail" :
-    href === "/#projects" ? pathname === "/" || pathname.startsWith("/work/") :
+    href === "/#talks" ? pathname === "/" && hash === "#talks" :
+    href === "/#projects" ? (pathname === "/" && hash !== "#talks") || pathname.startsWith("/work/") :
     href === "/about#about" ? pathname === "/about" : false;
   return (
     <header className="site-header">
@@ -37,7 +46,7 @@ export function Header() {
           <span aria-hidden="true">m.</span><span className="wordmark-name">Mazharul Islam</span>
         </Link>
         <div className="desktop-nav">
-          {navigation.map((item) => <Link key={item.name} href={item.href} className={active(item.href) ? "nav-link is-active" : "nav-link"}>{item.name}</Link>)}
+          {navigation.map((item) => <Link key={item.name} href={item.href} onClick={() => setHash(item.href.slice(1))} className={active(item.href) ? "nav-link is-active" : "nav-link"}>{item.name}</Link>)}
         </div>
         <div className="nav-actions">
           <ThemeSelect />
@@ -47,7 +56,7 @@ export function Header() {
           </button>
         </div>
         {mobileOpen && <div id="mobile-navigation" className="mobile-nav">
-          {navigation.map((item) => <Link key={item.name} href={item.href} onClick={() => setMobileOpen(false)}>{item.name}</Link>)}
+          {navigation.map((item) => <Link key={item.name} href={item.href} onClick={() => { setHash(item.href.slice(1)); setMobileOpen(false); }}>{item.name}</Link>)}
           <a href={`mailto:${content.profile?.email ?? "mie.mazharul@gmail.com"}`}>Let’s talk</a>
         </div>}
       </nav>
