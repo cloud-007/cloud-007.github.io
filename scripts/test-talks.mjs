@@ -20,17 +20,19 @@ try {
     page.on("response", r => {
       if (r.url().startsWith(url) && r.status() >= 400) errors.push(r.url());
     });
+    console.log("Testing",width);
     await page.setViewport({ width, height, isMobile: width < 700, hasTouch: width < 700 });
     const fits = async () => assert(await page.evaluate(() =>
       document.documentElement.scrollWidth <= innerWidth + 1), "Overflow at " + width + " on " + page.url());
     await page.goto(base + "/", {waitUntil:"networkidle2"});
     if (width < 700) await page.click(".menu-toggle");
-    await page.click('nav a[href="/#talks"]');
+    const nav = width < 700 ? ".mobile-nav" : ".desktop-nav";
+    await page.locator(nav + ' a[href="/#talks"]').click();
     await page.waitForFunction(() => location.hash === "#talks");
     await page.waitForSelector("#talks .talk-preview");
     await fits();
     assert.equal(await page.$eval("#talks .talk-links a", a => a.href), url);
-    await page.click("#talks .talk-preview");
+    await page.locator("#talks .talk-preview").click();
     await page.waitForSelector('[data-slide="duration"]');
     await page.keyboard.press("Home");
     await page.waitForSelector('[data-slide="welcome"]');
@@ -54,7 +56,7 @@ try {
     assert(await page.$('[data-action="next"]:disabled'));
     await page.click('[data-action="overview"]');
     assert.equal((await page.$$('[data-action="jump"]')).length, 36);
-    await page.click('[data-action="jump"][data-value="duration"]');
+    await page.locator('[data-action="jump"][data-value="duration"]').click();
     await page.waitForSelector('[data-slide="duration"]');
     await page.click('[data-action="save"]');
     await page.click('a[href="guide/"]');
@@ -76,8 +78,8 @@ try {
     await page.waitForSelector('[data-slide="duration"]');
     await page.click('[data-action="save"]');
     await page.click('[data-action="prev"]');
-    await page.waitForFunction(() => location.hash !== "#duration");
-    await page.click('footer a[href="/#talks"]');
+    await page.waitForSelector('[data-slide="arrival"]');
+    await page.locator('footer a[href="/#talks"]').click();
     await page.waitForSelector("#talks");
     assert.deepEqual(errors, []);
     console.log(width, height, "passed, 36 slides, deep links, guide, bookmarks and print");
