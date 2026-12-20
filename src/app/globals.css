@@ -328,3 +328,12 @@ section[id], article[id] { scroll-margin-top: 7rem; }
   .case-source .text-link { align-items: baseline; }
   .case-source svg { flex-shrink: 0; }
 }
+
+.talk.work-item:nth-child(even) { padding-top: 0; grid-template-columns: 1.12fr 1fr; }
+.talk.work-item .talk-preview { order: 0; border-radius: 1rem; overflow: hidden; background: #101a31; }
+.talk-preview img { width: 100%; height: auto; }
+.talk-links { display: flex; flex-wrap: wrap; gap: 1rem 1.6rem; margin-top: 1.5rem; }
+.talk h3 a:hover { color: var(--accent); }
+@media (max-width: 700px) {
+  .talk.work-item:nth-child(even) { grid-template-columns: minmax(0, 1fr); }
+}
