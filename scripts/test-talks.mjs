@@ -33,9 +33,17 @@ try {
     await page.waitForSelector("#talks .talk-preview");
     await fits();
     assert.equal(await page.$eval("#talks .talk-links a", a => a.href), url);
+    const cover = await page.$eval("#talks .talk-preview img", async img => {
+      await img.decode();
+      return { src: img.currentSrc, ratio: img.width / img.height };
+    });
+    assert.equal(cover.src, url + "study-guide-cover.jpg");
+    assert(Math.abs(cover.ratio - 1672 / 941) < 0.02);
+    assert.equal(await page.$eval("#talks .work-summary a", a => a.href), url + "#duration");
     await page.locator("#talks .talk-preview").click();
-    await page.waitForSelector('[data-slide="duration"]');
-    await page.keyboard.press("Home");
+    await page.waitForSelector('meta[property="og:image"]');
+    assert.equal(await page.$eval('meta[property="og:image"]', el => el.content),
+      "https://cloud-007.github.io" + path + "study-guide-cover.jpg");
     await page.waitForSelector('[data-slide="welcome"]');
     const seen = new Set();
     for (let i = 0; i < 36; i++) {
