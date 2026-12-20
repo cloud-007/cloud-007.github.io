@@ -12,7 +12,8 @@ assert.equal((await PDFDocument.load(await pdf.arrayBuffer())).getPageCount(), 1
 const browser = await puppeteer.launch({ args: process.env.CI ? ["--no-sandbox"] : [] });
 try {
   for (const [width, height] of [[1366, 768], [390, 844], [320, 568]]) {
-    const page = await browser.newPage();
+    const context = await browser.createBrowserContext();
+    const page = await context.newPage();
     page.setDefaultTimeout(7500);
     page.on("console", m => { if (m.type() === "error") console.log(m.text().slice(0, 100)); });
     const errors = [];
@@ -65,7 +66,8 @@ try {
     assert.equal(await page.$eval(".savedrow a", a => a.href), url + "#duration");
     await page.select("#track", "4");
     await page.select("#intake", "1");
-    await page.click("[data-doc]");
+    await page.locator("[data-doc]").click();
+    await page.waitForSelector("[data-doc]:checked");
     await page.type('[data-field="programme"]', "Computer Science");
     await page.reload({waitUntil:"load"});
     await page.waitForSelector("[data-doc]:checked");
@@ -83,6 +85,6 @@ try {
     await page.waitForSelector("#talks");
     assert.deepEqual(errors, []);
     console.log(width, height, "passed, 36 slides, deep links, guide, bookmarks and print");
-    await page.close();
+    await context.close();
   }
 } finally { await browser.close(); }
